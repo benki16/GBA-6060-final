@@ -7332,7 +7332,12 @@ a.anchor-link {
     if (!diagrams.length) {
       return;
     }
-    const mermaid = (await import("https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.7.0/mermaid.esm.min.mjs")).default;
+    const mermaid = (await import("https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.10.0/mermaid.esm.min.mjs")).default;
+    const elkUrl = "https://cdnjs.cloudflare.com/ajax/libs/mermaid-layout-elk/0.1.9/mermaid-layout-elk.esm.min.mjs";
+    if(elkUrl) {
+      const elkLayouts = (await import(elkUrl)).default;
+      mermaid.registerLayoutLoaders(elkLayouts);
+    }
     const parser = new DOMParser();
 
     mermaid.initialize({
@@ -7429,7 +7434,8 @@ a.anchor-link {
      * Post-process to ensure mermaid diagrams contain only valid SVG and XHTML.
      */
     function cleanMermaidSvg(svg) {
-      return svg.replace(RE_VOID_ELEMENT, replaceVoidElement);
+      svg = svg.replace(RE_VOID_ELEMENT, replaceVoidElement);
+      return `${SVG_XML_HEADER}${svg}`;
     }
 
 
@@ -7455,6 +7461,285 @@ a.anchor-link {
       }
       return `<${tag} ${rest}>`;
     }
+
+
+  /**
+   * Named HTML entities with their decimal equivalent codes.
+   *
+   * @see https://www.w3.org/TR/WD-html40-970708/sgml/entities.html
+   * */
+  const HTML_ENTITIES = `<!ENTITY Aacute "&#193;">
+<!ENTITY aacute "&#225;">
+<!ENTITY Acirc "&#194;">
+<!ENTITY acirc "&#226;">
+<!ENTITY acute "&#180;">
+<!ENTITY AElig "&#198;">
+<!ENTITY aelig "&#230;">
+<!ENTITY Agrave "&#192;">
+<!ENTITY agrave "&#224;">
+<!ENTITY alefsym "&#8501;">
+<!ENTITY Alpha "&#913;">
+<!ENTITY alpha "&#945;">
+<!ENTITY amp "&#38;">
+<!ENTITY and "&#8869;">
+<!ENTITY ang "&#8736;">
+<!ENTITY Aring "&#197;">
+<!ENTITY aring "&#229;">
+<!ENTITY asymp "&#8776;">
+<!ENTITY Atilde "&#195;">
+<!ENTITY atilde "&#227;">
+<!ENTITY Auml "&#196;">
+<!ENTITY auml "&#228;">
+<!ENTITY bdquo "&#8222;">
+<!ENTITY Beta "&#914;">
+<!ENTITY beta "&#946;">
+<!ENTITY brvbar "&#166;">
+<!ENTITY bull "&#8226;">
+<!ENTITY cap "&#8745;">
+<!ENTITY Ccedil "&#199;">
+<!ENTITY ccedil "&#231;">
+<!ENTITY cedil "&#184;">
+<!ENTITY cent "&#162;">
+<!ENTITY Chi "&#935;">
+<!ENTITY chi "&#967;">
+<!ENTITY circ "&#710;">
+<!ENTITY clubs "&#9827;">
+<!ENTITY cong "&#8773;">
+<!ENTITY copy "&#169;">
+<!ENTITY crarr "&#8629;">
+<!ENTITY cup "&#8746;">
+<!ENTITY curren "&#164;">
+<!ENTITY dagger "&#8224;">
+<!ENTITY Dagger "&#8225;">
+<!ENTITY darr "&#8595;">
+<!ENTITY dArr "&#8659;">
+<!ENTITY deg "&#176;">
+<!ENTITY Delta "&#916;">
+<!ENTITY delta "&#948;">
+<!ENTITY diams "&#9830;">
+<!ENTITY divide "&#247;">
+<!ENTITY Eacute "&#201;">
+<!ENTITY eacute "&#233;">
+<!ENTITY Ecirc "&#202;">
+<!ENTITY ecirc "&#234;">
+<!ENTITY Egrave "&#200;">
+<!ENTITY egrave "&#232;">
+<!ENTITY empty "&#8709;">
+<!ENTITY emsp "&#8195;">
+<!ENTITY ensp "&#8194;">
+<!ENTITY epsilon "&#949;">
+<!ENTITY Epsilon "&#917;">
+<!ENTITY equiv "&#8801;">
+<!ENTITY Eta "&#919;">
+<!ENTITY eta "&#951;">
+<!ENTITY ETH "&#208;">
+<!ENTITY eth "&#240;">
+<!ENTITY Euml "&#203;">
+<!ENTITY euml "&#235;">
+<!ENTITY exist "&#8707;">
+<!ENTITY fnof "&#402;">
+<!ENTITY forall "&#8704;">
+<!ENTITY frac12 "&#189;">
+<!ENTITY frac14 "&#188;">
+<!ENTITY frac34 "&#190;">
+<!ENTITY frasl "&#8260;">
+<!ENTITY Gamma "&#915;">
+<!ENTITY gamma "&#947;">
+<!ENTITY ge "&#8805;">
+<!ENTITY gt "&#62;">
+<!ENTITY harr "&#8596;">
+<!ENTITY hArr "&#8660;">
+<!ENTITY hearts "&#9829;">
+<!ENTITY hellip "&#8230;">
+<!ENTITY Iacute "&#205;">
+<!ENTITY iacute "&#237;">
+<!ENTITY Icirc "&#206;">
+<!ENTITY icirc "&#238;">
+<!ENTITY iexcl "&#161;">
+<!ENTITY Igrave "&#204;">
+<!ENTITY igrave "&#236;">
+<!ENTITY image "&#8465;">
+<!ENTITY infin "&#8734;">
+<!ENTITY int "&#8747;">
+<!ENTITY Iota "&#921;">
+<!ENTITY iota "&#953;">
+<!ENTITY iquest "&#191;">
+<!ENTITY isin "&#8712;">
+<!ENTITY Iuml "&#207;">
+<!ENTITY iuml "&#239;">
+<!ENTITY Kappa "&#922;">
+<!ENTITY kappa "&#954;">
+<!ENTITY Lambda "&#923;">
+<!ENTITY lambda "&#955;">
+<!ENTITY lang "&#9001;">
+<!ENTITY laquo "&#171;">
+<!ENTITY larr "&#8592;">
+<!ENTITY lArr "&#8656;">
+<!ENTITY lceil "&#8968;">
+<!ENTITY ldquo "&#8220;">
+<!ENTITY le "&#8804;">
+<!ENTITY lfloor "&#8970;">
+<!ENTITY lowast "&#8727;">
+<!ENTITY loz "&#9674;">
+<!ENTITY lrm "&#8206;">
+<!ENTITY lsaquo "&#8249;">
+<!ENTITY lsquo "&#8216;">
+<!ENTITY lt "&#60;">
+<!ENTITY macr "&#175;">
+<!ENTITY mdash "&#8212;">
+<!ENTITY micro "&#181;">
+<!ENTITY middot "&#183;">
+<!ENTITY minus "&#8722;">
+<!ENTITY Mu "&#924;">
+<!ENTITY mu "&#956;">
+<!ENTITY nabla "&#8711;">
+<!ENTITY nbsp "&#160;">
+<!ENTITY ndash "&#8211;">
+<!ENTITY ne "&#8800;">
+<!ENTITY ni "&#8715;">
+<!ENTITY not "&#172;">
+<!ENTITY notin "&#8713;">
+<!ENTITY nsub "&#8836;">
+<!ENTITY Ntilde "&#209;">
+<!ENTITY ntilde "&#241;">
+<!ENTITY Nu "&#925;">
+<!ENTITY nu "&#957;">
+<!ENTITY Oacute "&#211;">
+<!ENTITY oacute "&#243;">
+<!ENTITY Ocirc "&#212;">
+<!ENTITY ocirc "&#244;">
+<!ENTITY OElig "&#338;">
+<!ENTITY oelig "&#339;">
+<!ENTITY Ograve "&#210;">
+<!ENTITY ograve "&#242;">
+<!ENTITY oline "&#8254;">
+<!ENTITY Omega "&#937;">
+<!ENTITY omega "&#969;">
+<!ENTITY Omicron "&#927;">
+<!ENTITY omicron "&#959;">
+<!ENTITY oplus "&#8853;">
+<!ENTITY or "&#8870;">
+<!ENTITY ordf "&#170;">
+<!ENTITY ordm "&#186;">
+<!ENTITY Oslash "&#216;">
+<!ENTITY oslash "&#248;">
+<!ENTITY Otilde "&#213;">
+<!ENTITY otilde "&#245;">
+<!ENTITY otimes "&#8855;">
+<!ENTITY Ouml "&#214;">
+<!ENTITY ouml "&#246;">
+<!ENTITY para "&#182;">
+<!ENTITY part "&#8706;">
+<!ENTITY permil "&#8240;">
+<!ENTITY perp "&#8869;">
+<!ENTITY Phi "&#934;">
+<!ENTITY phi "&#966;">
+<!ENTITY Pi "&#928;">
+<!ENTITY pi "&#960;">
+<!ENTITY piv "&#982;">
+<!ENTITY plusmn "&#177;">
+<!ENTITY pound "&#163;">
+<!ENTITY prime "&#8242;">
+<!ENTITY Prime "&#8243;">
+<!ENTITY prod "&#8719;">
+<!ENTITY prop "&#8733;">
+<!ENTITY Psi "&#936;">
+<!ENTITY psi "&#968;">
+<!ENTITY quot "&#34;">
+<!ENTITY radic "&#8730;">
+<!ENTITY rang "&#9002;">
+<!ENTITY raquo "&#187;">
+<!ENTITY rarr "&#8594;">
+<!ENTITY rArr "&#8658;">
+<!ENTITY rceil "&#8969;">
+<!ENTITY rdquo "&#8221;">
+<!ENTITY real "&#8476;">
+<!ENTITY reg "&#174;">
+<!ENTITY rfloor "&#8971;">
+<!ENTITY Rho "&#929;">
+<!ENTITY rho "&#961;">
+<!ENTITY rlm "&#8207;">
+<!ENTITY rsaquo "&#8250;">
+<!ENTITY rsquo "&#8217;">
+<!ENTITY sbquo "&#8218;">
+<!ENTITY Scaron "&#352;">
+<!ENTITY scaron "&#353;">
+<!ENTITY sdot "&#8901;">
+<!ENTITY sect "&#167;">
+<!ENTITY shy "&#173;">
+<!ENTITY Sigma "&#931;">
+<!ENTITY sigma "&#963;">
+<!ENTITY sigmaf "&#962;">
+<!ENTITY sim "&#8764;">
+<!ENTITY spades "&#9824;">
+<!ENTITY sub "&#8834;">
+<!ENTITY sube "&#8838;">
+<!ENTITY sum "&#8721;">
+<!ENTITY sup "&#8835;">
+<!ENTITY sup1 "&#185;">
+<!ENTITY sup2 "&#178;">
+<!ENTITY sup3 "&#179;">
+<!ENTITY supe "&#8839;">
+<!ENTITY szlig "&#223;">
+<!ENTITY Tau "&#932;">
+<!ENTITY tau "&#964;">
+<!ENTITY there4 "&#8756;">
+<!ENTITY Theta "&#920;">
+<!ENTITY theta "&#952;">
+<!ENTITY thetasym "&#977;">
+<!ENTITY thinsp "&#8201;">
+<!ENTITY THORN "&#222;">
+<!ENTITY thorn "&#254;">
+<!ENTITY tilde "&#732;">
+<!ENTITY times "&#215;">
+<!ENTITY trade "&#8482;">
+<!ENTITY Uacute "&#218;">
+<!ENTITY uacute "&#250;">
+<!ENTITY uarr "&#8593;">
+<!ENTITY uArr "&#8657;">
+<!ENTITY Ucirc "&#219;">
+<!ENTITY ucirc "&#251;">
+<!ENTITY Ugrave "&#217;">
+<!ENTITY ugrave "&#249;">
+<!ENTITY uml "&#168;">
+<!ENTITY upsih "&#978;">
+<!ENTITY Upsilon "&#933;">
+<!ENTITY upsilon "&#965;">
+<!ENTITY Uuml "&#220;">
+<!ENTITY uuml "&#252;">
+<!ENTITY weierp "&#8472;">
+<!ENTITY Xi "&#926;">
+<!ENTITY xi "&#958;">
+<!ENTITY Yacute "&#221;">
+<!ENTITY yacute "&#253;">
+<!ENTITY yen "&#165;">
+<!ENTITY Yuml "&#376;">
+<!ENTITY yuml "&#255;">
+<!ENTITY Zeta "&#918;">
+<!ENTITY zeta "&#950;">
+<!ENTITY zwj "&#8205;">
+<!ENTITY zwnj "&#8204;">`.replace(/\n/g, ' ');
+
+  /**
+   * A reasonably strict xml declaration.
+   */
+  const XML_DECL = '<?xml version="1.0" standalone="no"?>';
+
+  /**
+   * The beginning of the XML doctype declaration.
+   */
+  const DOCTYPE_START = `<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd" [`;
+
+  /**
+   * The end of the XML docype declaration.
+   */
+  const DOCTYPE_END = ']>';
+
+  /**
+   * A full header for an SVG XML document.
+   */
+  const SVG_XML_HEADER = `${XML_DECL}
+    ${DOCTYPE_START}${HTML_ENTITIES}${DOCTYPE_END}`;
 
     void Promise.all([...diagrams].map(renderOneMarmaid));
   });
@@ -7567,7 +7852,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [1]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [2]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Data handling</span>
@@ -7587,7 +7872,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [2]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [3]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">party</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">"Parties.csv"</span><span class="p">,</span> <span class="n">low_memory</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
@@ -7602,7 +7887,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [3]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [4]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Explore both source tables before selecting variables</span>
@@ -7632,7 +7917,7 @@ Party Table: (92219, 34)
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [4]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [5]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Crash Table columns:"</span><span class="p">)</span>
@@ -7662,7 +7947,7 @@ Crash Table columns:
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [5]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [6]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Party Table columns:"</span><span class="p">)</span>
@@ -7692,7 +7977,7 @@ Party Table columns:
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [6]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [7]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Check the unit of analysis and the link between tables</span>
@@ -7729,7 +8014,7 @@ Duplicate CASE_ID + PARTY_NUMBER in Party Table:
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [7]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Party types:"</span><span class="p">)</span>
@@ -7879,15 +8164,35 @@ Name: count, dtype: Int64
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=1f4da0d4">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=30b8b030">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [25]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">review</span><span class="o">.</span><span class="n">head</span><span class="p">()</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">severity_labels</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="mi">1</span><span class="p">:</span> <span class="s2">"Fatal"</span><span class="p">,</span>
+    <span class="mi">2</span><span class="p">:</span> <span class="s2">"Severe Injury"</span><span class="p">,</span>
+    <span class="mi">3</span><span class="p">:</span> <span class="s2">"Other Visible Injury"</span><span class="p">,</span>
+    <span class="mi">4</span><span class="p">:</span> <span class="s2">"Complaint of Pain"</span><span class="p">,</span>
+<span class="p">}</span>
+
+<span class="n">severity_dist</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">crash</span><span class="p">[</span><span class="s2">"COLLISION_SEVERITY"</span><span class="p">]</span>
+    <span class="o">.</span><span class="n">value_counts</span><span class="p">(</span><span class="n">dropna</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">sort_index</span><span class="p">()</span>
+    <span class="o">.</span><span class="n">rename_axis</span><span class="p">(</span><span class="s2">"Code"</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"Crashes"</span><span class="p">)</span>
+<span class="p">)</span>
+
+<span class="n">severity_dist</span><span class="p">[</span><span class="s2">"Severity Level"</span><span class="p">]</span> <span class="o">=</span> <span class="n">severity_dist</span><span class="p">[</span><span class="s2">"Code"</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">severity_labels</span><span class="p">)</span>
+<span class="n">severity_dist</span><span class="p">[</span><span class="s2">"Share (%)"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">severity_dist</span><span class="p">[</span><span class="s2">"Crashes"</span><span class="p">]</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">crash</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span>
+<span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+
+<span class="n">display</span><span class="p">(</span><span class="n">severity_dist</span><span class="p">[[</span><span class="s2">"Code"</span><span class="p">,</span> <span class="s2">"Severity Level"</span><span class="p">,</span> <span class="s2">"Crashes"</span><span class="p">,</span> <span class="s2">"Share (%)"</span><span class="p">]])</span>
 </pre></div>
 </div>
 </div>
@@ -7897,9 +8202,9 @@ Name: count, dtype: Int64
 <div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
 </div>
 <div class="jp-OutputArea jp-Cell-outputArea">
-<div class="jp-OutputArea-child jp-OutputArea-executeResult">
-<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[ ]:</div>
-<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
 <div>
 <style scoped="">
     .dataframe tbody tr th:only-of-type {
@@ -7918,77 +8223,40 @@ Name: count, dtype: Int64
 <thead>
 <tr style="text-align: right;">
 <th></th>
-<th>CASE_ID</th>
-<th>PARTY_NUMBER</th>
-<th>AT_FAULT</th>
-<th>PARTY_AGE</th>
-<th>PARTY_SEX</th>
-<th>RACE</th>
-<th>PARTY_SOBRIETY</th>
-<th>VEHICLE_YEAR</th>
-<th>STWD_VEHICLE_TYPE</th>
+<th>Code</th>
+<th>Severity Level</th>
+<th>Crashes</th>
+<th>Share (%)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <th>0</th>
-<td>94385874</td>
 <td>1</td>
-<td>Y</td>
-<td>47</td>
-<td>M</td>
-<td>H</td>
-<td>B</td>
-<td>1999.0</td>
-<td>A</td>
+<td>Fatal</td>
+<td>721</td>
+<td>1.69</td>
 </tr>
 <tr>
 <th>1</th>
-<td>94385874</td>
 <td>2</td>
-<td>N</td>
-<td>69</td>
-<td>F</td>
-<td>A</td>
-<td>A</td>
-<td>2008.0</td>
-<td>A</td>
+<td>Severe Injury</td>
+<td>3915</td>
+<td>9.16</td>
+</tr>
+<tr>
+<th>2</th>
+<td>3</td>
+<td>Other Visible Injury</td>
+<td>14404</td>
+<td>33.69</td>
 </tr>
 <tr>
 <th>3</th>
-<td>92436470</td>
-<td>1</td>
-<td>Y</td>
-<td>18</td>
-<td>M</td>
-<td>H</td>
-<td>A</td>
-<td>2013.0</td>
-<td>D</td>
-</tr>
-<tr>
-<th>4</th>
-<td>92436470</td>
-<td>2</td>
-<td>N</td>
-<td>49</td>
-<td>F</td>
-<td>A</td>
-<td>A</td>
-<td>2013.0</td>
-<td>A</td>
-</tr>
-<tr>
-<th>5</th>
-<td>92436470</td>
-<td>3</td>
-<td>N</td>
-<td>48</td>
-<td>M</td>
-<td>H</td>
-<td>A</td>
-<td>2022.0</td>
-<td>D</td>
+<td>4</td>
+<td>Complaint of Pain</td>
+<td>23709</td>
+<td>55.46</td>
 </tr>
 </tbody>
 </table>
@@ -7997,76 +8265,20 @@ Name: count, dtype: Int64
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=66cfc548">
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=6deb6c52">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">review</span><span class="o">.</span><span class="n">info</span><span class="p">()</span>
-</pre></div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell-outputWrapper">
-<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
-</div>
-<div class="jp-OutputArea jp-Cell-outputArea">
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>&lt;class 'pandas.core.frame.DataFrame'&gt;
-Index: 80796 entries, 0 to 92217
-Data columns (total 9 columns):
- #   Column             Non-Null Count  Dtype  
----  ------             --------------  -----  
- 0   CASE_ID            80796 non-null  int64  
- 1   PARTY_NUMBER       80796 non-null  int64  
- 2   AT_FAULT           80796 non-null  object 
- 3   PARTY_AGE          80796 non-null  int64  
- 4   PARTY_SEX          80796 non-null  object 
- 5   RACE               73506 non-null  object 
- 6   PARTY_SOBRIETY     80796 non-null  object 
- 7   VEHICLE_YEAR       75213 non-null  float64
- 8   STWD_VEHICLE_TYPE  80796 non-null  object 
-dtypes: float64(1), int64(3), object(5)
-memory usage: 6.2+ MB
-</pre>
-</div>
-</div>
-</div>
-</div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=30b8b030">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [15]:</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">crash</span><span class="p">[</span><span class="s2">"COLLISION_SEVERITY"</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">(</span><span class="n">dropna</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">sort_index</span><span class="p">()</span>
-</pre></div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell-outputWrapper">
-<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
-</div>
-<div class="jp-OutputArea jp-Cell-outputArea">
-<div class="jp-OutputArea-child jp-OutputArea-executeResult">
-<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[15]:</div>
-<div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
-<pre>COLLISION_SEVERITY
-1      721
-2     3915
-3    14404
-4    23709
-Name: count, dtype: int64</pre>
-</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Target Variable Definition (COLLISION_SEVERITY)</p>
+<p>In SWITRS, COLLISION_SEVERITY uses an inverted numeric scale where lower values indicate more severe injury outcomes:</p>
+<p>1 — Fatal: At least one person was killed (721 crashes, 1.69%).</p>
+<p>2 — Severe Injury: At least one person sustained a severe, nonfatal injury (3,915 crashes, 9.16%).</p>
+<p>3 — Other Visible Injury: At least one person sustained a visible but non-severe injury (14,404 crashes, 33.69%).</p>
+<p>4 — Complaint of Pain: At least one person reported pain without visible injury (23,709 crashes, 55.46%).</p>
+<p>Because fatal crashes make up only 1.69% of all 42,749 reported injury crashes, the target is strongly imbalanced—which motivates evaluating both the 4-level severity structure and a dedicated binary fatal-crash task (FATAL_CRASH: level 1 vs. levels 2–4).</p>
 </div>
 </div>
 </div>
@@ -8097,7 +8309,7 @@ Name: count, dtype: int64</pre>
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [11]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">crash_columns</span> <span class="o">=</span> <span class="p">[</span>
@@ -8200,7 +8412,7 @@ Name: count, dtype: int64
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [11]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [12]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">crash_clean</span> <span class="o">=</span> <span class="n">crash</span><span class="p">[</span><span class="n">crash_columns</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
@@ -8353,7 +8565,7 @@ dtype: int64
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [12]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [13]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">party_clean</span> <span class="o">=</span> <span class="n">party</span><span class="p">[</span><span class="n">party_columns</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
@@ -8477,7 +8689,7 @@ dtype: int64
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [13]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [14]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">summarize_driver_alcohol</span><span class="p">(</span><span class="n">values</span><span class="p">):</span>
@@ -8611,7 +8823,7 @@ dtype: int64
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [18]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [15]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.compose</span><span class="w"> </span><span class="kn">import</span> <span class="n">ColumnTransformer</span>
@@ -8748,7 +8960,7 @@ Fatal crashes — test: 144
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [21]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [16]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
@@ -8858,7 +9070,7 @@ Fatal crashes — test: 144
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [22]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [17]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">groups</span> <span class="o">=</span> <span class="p">{</span>
@@ -8945,7 +9157,7 @@ Fatal crashes — test: 144
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [23]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [18]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">alcohol</span> <span class="o">=</span> <span class="p">(</span>
@@ -9037,7 +9249,7 @@ Fatal crashes — test: 144
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [24]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [19]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">LogisticRegression</span>
@@ -9187,6 +9399,517 @@ Fatal crashes — test: 144
 </div>
 </div>
 </div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=d070d566">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [20]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">eda</span> <span class="o">=</span> <span class="n">df_final</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">X_train</span><span class="o">.</span><span class="n">index</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">eda</span><span class="p">[</span><span class="s2">"SEVERITY"</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">(</span><span class="n">eda</span><span class="p">[</span><span class="s2">"COLLISION_SEVERITY"</span><span class="p">])</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Crashes by severity level:"</span><span class="p">)</span>
+<span class="n">display</span><span class="p">(</span><span class="n">eda</span><span class="p">[</span><span class="s2">"SEVERITY"</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span><span class="o">.</span><span class="n">sort_index</span><span class="p">()</span><span class="o">.</span><span class="n">to_frame</span><span class="p">(</span><span class="s2">"Crashes"</span><span class="p">))</span>
+
+<span class="n">factors</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"TYPE_OF_COLLISION"</span><span class="p">,</span> <span class="s2">"PCF_VIOL_CATEGORY"</span><span class="p">,</span> <span class="s2">"LIGHTING"</span><span class="p">,</span>
+    <span class="s2">"ROAD_SURFACE"</span><span class="p">,</span> <span class="s2">"WEATHER_1"</span><span class="p">,</span> <span class="s2">"INTERSECTION"</span><span class="p">,</span> <span class="s2">"ALCOHOL_INVOLVED"</span>
+<span class="p">]</span>
+
+<span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">factor</span> <span class="ow">in</span> <span class="n">factors</span><span class="p">:</span>
+    <span class="n">counts</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">crosstab</span><span class="p">(</span>
+        <span class="n">eda</span><span class="p">[</span><span class="n">factor</span><span class="p">]</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="s2">"Unknown"</span><span class="p">),</span> <span class="n">eda</span><span class="p">[</span><span class="s2">"SEVERITY"</span><span class="p">]</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="n">fill_value</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+
+    <span class="n">summary</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+        <span class="s2">"Factor"</span><span class="p">:</span> <span class="n">factor</span><span class="p">,</span>
+        <span class="s2">"Category"</span><span class="p">:</span> <span class="n">counts</span><span class="o">.</span><span class="n">index</span><span class="p">,</span>
+        <span class="s2">"Crashes"</span><span class="p">:</span> <span class="n">counts</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">values</span><span class="p">,</span>
+        <span class="s2">"Fatal crashes"</span><span class="p">:</span> <span class="n">counts</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">,</span>
+        <span class="s2">"Fatal rate (%)"</span><span class="p">:</span> <span class="p">(</span><span class="mi">100</span> <span class="o">*</span> <span class="n">counts</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="n">counts</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span><span class="o">.</span><span class="n">values</span><span class="p">,</span>
+        <span class="s2">"Fatal or severe rate (%)"</span><span class="p">:</span> <span class="p">(</span>
+            <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">counts</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">counts</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span> <span class="o">/</span> <span class="n">counts</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+        <span class="p">)</span><span class="o">.</span><span class="n">values</span><span class="p">,</span>
+    <span class="p">})</span>
+    <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">summary</span><span class="p">)</span>
+
+<span class="n">factor_summary</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span><span class="n">results</span><span class="p">,</span> <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">display</span><span class="p">(</span><span class="n">factor_summary</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="s2">"Crashes &gt;= 100"</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>Crashes by severity level:
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Crashes</th>
+</tr>
+<tr>
+<th>SEVERITY</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>1</th>
+<td>577</td>
+</tr>
+<tr>
+<th>2</th>
+<td>3132</td>
+</tr>
+<tr>
+<th>3</th>
+<td>11523</td>
+</tr>
+<tr>
+<th>4</th>
+<td>18967</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Factor</th>
+<th>Category</th>
+<th>Crashes</th>
+<th>Fatal crashes</th>
+<th>Fatal rate (%)</th>
+<th>Fatal or severe rate (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>TYPE_OF_COLLISION</td>
+<td>A</td>
+<td>2208</td>
+<td>49</td>
+<td>2.2</td>
+<td>19.1</td>
+</tr>
+<tr>
+<th>1</th>
+<td>TYPE_OF_COLLISION</td>
+<td>B</td>
+<td>4841</td>
+<td>24</td>
+<td>0.5</td>
+<td>6.6</td>
+</tr>
+<tr>
+<th>2</th>
+<td>TYPE_OF_COLLISION</td>
+<td>C</td>
+<td>10801</td>
+<td>51</td>
+<td>0.5</td>
+<td>4.0</td>
+</tr>
+<tr>
+<th>3</th>
+<td>TYPE_OF_COLLISION</td>
+<td>D</td>
+<td>9220</td>
+<td>105</td>
+<td>1.1</td>
+<td>10.1</td>
+</tr>
+<tr>
+<th>4</th>
+<td>TYPE_OF_COLLISION</td>
+<td>E</td>
+<td>3016</td>
+<td>102</td>
+<td>3.4</td>
+<td>15.6</td>
+</tr>
+<tr>
+<th>5</th>
+<td>TYPE_OF_COLLISION</td>
+<td>F</td>
+<td>568</td>
+<td>14</td>
+<td>2.5</td>
+<td>18.5</td>
+</tr>
+<tr>
+<th>6</th>
+<td>TYPE_OF_COLLISION</td>
+<td>G</td>
+<td>2744</td>
+<td>224</td>
+<td>8.2</td>
+<td>33.4</td>
+</tr>
+<tr>
+<th>7</th>
+<td>TYPE_OF_COLLISION</td>
+<td>H</td>
+<td>668</td>
+<td>6</td>
+<td>0.9</td>
+<td>13.5</td>
+</tr>
+<tr>
+<th>8</th>
+<td>TYPE_OF_COLLISION</td>
+<td>Unknown</td>
+<td>133</td>
+<td>2</td>
+<td>1.5</td>
+<td>15.8</td>
+</tr>
+<tr>
+<th>9</th>
+<td>PCF_VIOL_CATEGORY</td>
+<td>00</td>
+<td>1243</td>
+<td>27</td>
+<td>2.2</td>
+<td>13.4</td>
+</tr>
+<tr>
+<th>10</th>
+<td>PCF_VIOL_CATEGORY</td>
+<td>01</td>
+<td>2393</td>
+<td>65</td>
+<td>2.7</td>
+<td>14.5</td>
+</tr>
+<tr>
+<th>12</th>
+<td>PCF_VIOL_CATEGORY</td>
+<td>03</td>
+<td>10202</td>
+<td>117</td>
+<td>1.1</td>
+<td>6.9</td>
+</tr>
+<tr>
+<th>13</th>
+<td>PCF_VIOL_CATEGORY</td>
+<td>04</td>
+<td>588</td>
+<td>1</td>
+<td>0.2</td>
+<td>3.9</td>
+</tr>
+<tr>
+<th>14</th>
+<td>PCF_VIOL_CATEGORY</td>
+<td>05</td>
+<td>653</td>
+<td>18</td>
+<td>2.8</td>
+<td>18.1</td>
+</tr>
+<tr>
+<th>15</th>
+<td>PCF_VIOL_CATEGORY</td>
+<td>06</td>
+<td>211</td>
+<td>3</td>
+<td>1.4</td>
+<td>17.5</td>
+</tr>
+<tr>
+<th>16</th>
+<td>PCF_VIOL_CATEGORY</td>
+<td>07</td>
+<td>1822</td>
+<td>6</td>
+<td>0.3</td>
+<td>5.6</td>
+</tr>
+<tr>
+<th>17</th>
+<td>PCF_VIOL_CATEGORY</td>
+<td>08</td>
+<td>5121</td>
+<td>68</td>
+<td>1.3</td>
+<td>10.0</td>
+</tr>
+<tr>
+<th>18</th>
+<td>PCF_VIOL_CATEGORY</td>
+<td>09</td>
+<td>5197</td>
+<td>31</td>
+<td>0.6</td>
+<td>9.4</td>
+</tr>
+<tr>
+<th>19</th>
+<td>PCF_VIOL_CATEGORY</td>
+<td>10</td>
+<td>1178</td>
+<td>37</td>
+<td>3.1</td>
+<td>23.4</td>
+</tr>
+<tr>
+<th>20</th>
+<td>PCF_VIOL_CATEGORY</td>
+<td>11</td>
+<td>905</td>
+<td>139</td>
+<td>15.4</td>
+<td>50.1</td>
+</tr>
+<tr>
+<th>21</th>
+<td>PCF_VIOL_CATEGORY</td>
+<td>12</td>
+<td>3118</td>
+<td>36</td>
+<td>1.2</td>
+<td>9.4</td>
+</tr>
+<tr>
+<th>25</th>
+<td>PCF_VIOL_CATEGORY</td>
+<td>17</td>
+<td>278</td>
+<td>4</td>
+<td>1.4</td>
+<td>11.2</td>
+</tr>
+<tr>
+<th>26</th>
+<td>PCF_VIOL_CATEGORY</td>
+<td>18</td>
+<td>499</td>
+<td>17</td>
+<td>3.4</td>
+<td>19.0</td>
+</tr>
+<tr>
+<th>27</th>
+<td>PCF_VIOL_CATEGORY</td>
+<td>21</td>
+<td>503</td>
+<td>1</td>
+<td>0.2</td>
+<td>5.2</td>
+</tr>
+<tr>
+<th>28</th>
+<td>PCF_VIOL_CATEGORY</td>
+<td>22</td>
+<td>153</td>
+<td>3</td>
+<td>2.0</td>
+<td>13.1</td>
+</tr>
+<tr>
+<th>30</th>
+<td>LIGHTING</td>
+<td>A</td>
+<td>21472</td>
+<td>148</td>
+<td>0.7</td>
+<td>7.7</td>
+</tr>
+<tr>
+<th>31</th>
+<td>LIGHTING</td>
+<td>B</td>
+<td>1283</td>
+<td>25</td>
+<td>1.9</td>
+<td>12.5</td>
+</tr>
+<tr>
+<th>32</th>
+<td>LIGHTING</td>
+<td>C</td>
+<td>9413</td>
+<td>301</td>
+<td>3.2</td>
+<td>16.6</td>
+</tr>
+<tr>
+<th>33</th>
+<td>LIGHTING</td>
+<td>D</td>
+<td>1844</td>
+<td>82</td>
+<td>4.4</td>
+<td>15.0</td>
+</tr>
+<tr>
+<th>34</th>
+<td>LIGHTING</td>
+<td>E</td>
+<td>121</td>
+<td>20</td>
+<td>16.5</td>
+<td>37.2</td>
+</tr>
+<tr>
+<th>36</th>
+<td>ROAD_SURFACE</td>
+<td>A</td>
+<td>32274</td>
+<td>547</td>
+<td>1.7</td>
+<td>10.9</td>
+</tr>
+<tr>
+<th>37</th>
+<td>ROAD_SURFACE</td>
+<td>B</td>
+<td>1727</td>
+<td>29</td>
+<td>1.7</td>
+<td>9.1</td>
+</tr>
+<tr>
+<th>40</th>
+<td>ROAD_SURFACE</td>
+<td>Unknown</td>
+<td>143</td>
+<td>1</td>
+<td>0.7</td>
+<td>17.5</td>
+</tr>
+<tr>
+<th>41</th>
+<td>WEATHER_1</td>
+<td>A</td>
+<td>30387</td>
+<td>499</td>
+<td>1.6</td>
+<td>10.9</td>
+</tr>
+<tr>
+<th>42</th>
+<td>WEATHER_1</td>
+<td>B</td>
+<td>2640</td>
+<td>60</td>
+<td>2.3</td>
+<td>10.1</td>
+</tr>
+<tr>
+<th>43</th>
+<td>WEATHER_1</td>
+<td>C</td>
+<td>912</td>
+<td>14</td>
+<td>1.5</td>
+<td>9.8</td>
+</tr>
+<tr>
+<th>48</th>
+<td>WEATHER_1</td>
+<td>Unknown</td>
+<td>141</td>
+<td>0</td>
+<td>0.0</td>
+<td>13.5</td>
+</tr>
+<tr>
+<th>49</th>
+<td>INTERSECTION</td>
+<td>N</td>
+<td>23319</td>
+<td>447</td>
+<td>1.9</td>
+<td>10.6</td>
+</tr>
+<tr>
+<th>51</th>
+<td>INTERSECTION</td>
+<td>Y</td>
+<td>10794</td>
+<td>127</td>
+<td>1.2</td>
+<td>11.3</td>
+</tr>
+<tr>
+<th>52</th>
+<td>ALCOHOL_INVOLVED</td>
+<td>Unknown</td>
+<td>30786</td>
+<td>431</td>
+<td>1.4</td>
+<td>10.1</td>
+</tr>
+<tr>
+<th>53</th>
+<td>ALCOHOL_INVOLVED</td>
+<td>Y</td>
+<td>3413</td>
+<td>146</td>
+<td>4.3</td>
+<td>17.1</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
 </div>
 <div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ad0f6a3c">
 <div class="jp-Cell-inputWrapper" tabindex="0">
@@ -9224,7 +9947,7 @@ Fatal crashes — test: 144
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [31]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [21]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
@@ -9374,7 +10097,7 @@ Fatal crashes — test: 144
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [32]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [22]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">fatal_results</span> <span class="o">=</span> <span class="p">[]</span>
